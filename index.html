@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval' data: blob:; connect-src *; media-src * blob: data:; img-src * data:;">
-    <title>H&M Player — TV của Akendu</title>
+    <title>H&M Player — Xem phim & Truyền hình</title>
     <link rel="icon" href="TV.png" type="image/png">
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
@@ -15,7 +15,9 @@
     <link rel="icon" type="image/png" href="favicon.png">
 
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+/* CSS truyen hinh + phim + tro choi mang sang nguyen ven tu ban cu */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;
+400;500;600;700&display=swap');
 
         :root {
             --accent: #6366f1;
@@ -26,8 +28,7 @@
             --text-main: #ededed;
             --text-muted: #888888;
         }
-
-        body {
+body {
             font-family: 'Inter', system-ui, -apple-system, sans-serif;
             background-color: var(--bg-deep);
             background-image: radial-gradient(circle at 0% 0%, rgba(99, 102, 241, 0.08) 0%, transparent 50%), radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.08) 0%, transparent 50%);
@@ -37,29 +38,24 @@
             overflow: hidden;
             margin: 0;
         }
-
-        /* Modern Scrollbar */
+/* Modern Scrollbar */
         .custom-scrollbar::-webkit-scrollbar {
             width: 8px;
             height: 8px;
             /* Tầm này dễ bấm thả hơn trên máy tính */
         }
-
-        .custom-scrollbar::-webkit-scrollbar-track {
+.custom-scrollbar::-webkit-scrollbar-track {
             background: rgba(255, 255, 255, 0.02);
             border-radius: 10px;
         }
-
-        .custom-scrollbar::-webkit-scrollbar-thumb {
+.custom-scrollbar::-webkit-scrollbar-thumb {
             background: rgba(255, 255, 255, 0.2);
             border-radius: 10px;
         }
-
-        .custom-scrollbar:hover::-webkit-scrollbar-thumb {
+.custom-scrollbar:hover::-webkit-scrollbar-thumb {
             background: rgba(255, 255, 255, 0.4);
         }
-
-        /* Layout & Aesthetics */
+/* Layout & Aesthetics */
         .glass-panel {
             background: var(--panel-bg);
             backdrop-filter: blur(24px);
@@ -67,30 +63,26 @@
             border: 1px solid var(--glass-border);
             box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.8);
         }
-
-        .channel-item {
+.channel-item {
             position: relative;
             transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
             border: 1px solid transparent;
             overflow: hidden;
             z-index: 1;
         }
-
-        .channel-item:hover {
+.channel-item:hover {
             background: rgba(255, 255, 255, 0.05);
             border-color: rgba(99, 102, 241, 0.2);
             transform: translateX(4px);
         }
-
-        /* Premium Active State - Spinning Neon Border */
+/* Premium Active State - Spinning Neon Border */
         .channel-item.active {
             background: rgba(20, 24, 40, 0.6) !important;
             border-color: transparent !important;
             box-shadow: inset 0 0 20px rgba(0, 242, 254, 0.1);
             transform: translateY(-1px) translateX(2px);
         }
-
-        .active-glow {
+.active-glow {
             position: absolute;
             inset: -1px;
             /* Overlaps the transparent border */
@@ -105,8 +97,7 @@
             mask-composite: exclude;
             filter: drop-shadow(0 0 4px rgba(0, 242, 254, 1)) drop-shadow(0 0 12px rgba(240, 147, 251, 0.8));
         }
-
-        .active-glow::before {
+.active-glow::before {
             content: '';
             position: absolute;
             width: 600%;
@@ -116,76 +107,33 @@
             background: conic-gradient(transparent 0deg, #00f2fe 60deg, #ffffff 90deg, #f093fb 120deg, transparent 180deg, transparent 180deg, #00f2fe 240deg, #ffffff 270deg, #f093fb 300deg, transparent 360deg);
             animation: spin 3.5s linear infinite;
         }
-
-        @keyframes spin {
-            0% {
-                transform: rotate(0deg);
-            }
-
-            100% {
-                transform: rotate(360deg);
-            }
-        }
-
-        .playing-indicator {
+.playing-indicator {
             display: flex;
             align-items: flex-end;
             gap: 2px;
             height: 12px;
         }
-
-        .indicator-bar {
-            width: 2px;
-            background: var(--accent);
-            border-radius: 1px;
-            animation: bounce 0.8s ease-in-out infinite alternate;
-        }
-
-        @keyframes bounce {
-            from {
-                height: 4px;
-            }
-
-            to {
-                height: 12px;
-            }
-        }
-
-        .audio-bar {
+.audio-bar {
             width: 6px;
             background: var(--accent);
             border-radius: 3px 3px 0 0;
             transform-origin: bottom;
             animation: audio-bar 0.8s ease-in-out infinite alternate;
         }
-
-        @keyframes audio-bar {
-            0% {
-                transform: scaleY(0.3);
-            }
-
-            100% {
-                transform: scaleY(1);
-            }
-        }
-
-        /* Player Controls Overlays */
+/* Player Controls Overlays */
         #custom-controls {
             opacity: 0;
             transition: opacity 0.3s ease;
             background: linear-gradient(to top, rgba(0, 0, 0, 0.8) 0%, transparent 100%);
         }
-
-        .video-container.controls-active #custom-controls {
+.video-container.controls-active #custom-controls {
             opacity: 1;
         }
-
-        /* Tooltip */
+/* Tooltip */
         .tooltip {
             position: relative;
         }
-
-        .tooltip:before {
+.tooltip:before {
             content: attr(data-tip);
             position: absolute;
             bottom: 125%;
@@ -201,57 +149,47 @@
             pointer-events: none;
             transition: opacity 0.2s;
         }
-
-        .tooltip:hover:before {
+.tooltip:hover:before {
             opacity: 1;
         }
-
-        /* Square Player & No Custom Controls */
+/* Square Player & No Custom Controls */
         .video-container {
             border-radius: 0 !important;
         }
-
-        /* Fullscreen: khi .video-container được fullscreen thay vì <video> */
+/* Fullscreen: khi .video-container được fullscreen thay vì <video> */
         .video-container:fullscreen {
             width: 100vw;
             height: 100vh;
             background: #000;
         }
-
-        .video-container:fullscreen #video-player {
+.video-container:fullscreen #video-player {
             width: 100%;
             height: 100%;
             object-fit: contain;
         }
-
-        .video-container:-webkit-full-screen {
+.video-container:-webkit-full-screen {
             width: 100vw;
             height: 100vh;
             background: #000;
         }
-
-        .video-container:-webkit-full-screen #video-player {
+.video-container:-webkit-full-screen #video-player {
             width: 100%;
             height: 100%;
             object-fit: contain;
         }
-
-        .category-tab {
+.category-tab {
             transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
             white-space: nowrap;
         }
-
-        .category-tab.active {
+.category-tab.active {
             background: var(--accent);
             color: white;
             box-shadow: 0 4px 12px var(--accent-glow);
         }
-
-        .group-icon-rotated {
+.group-icon-rotated {
             transform: rotate(90deg);
         }
-
-        /* Floating Player Controls (Stop + Quality) */
+/* Floating Player Controls (Stop + Quality) */
         .player-float-controls {
             position: absolute;
             top: 12px;
@@ -265,35 +203,23 @@
             transition: opacity 0.3s ease, transform 0.3s ease;
             pointer-events: none;
         }
-
-        .video-container.controls-active:not(.hide-cursor) .player-float-controls {
+.video-container.controls-active:not(.hide-cursor) .player-float-controls {
             opacity: 1;
             transform: translateY(0);
             pointer-events: auto;
         }
-
-        #epg-toggle-btn {
-            opacity: 0;
-            transform: translateY(6px);
-            transition: opacity 0.3s ease, transform 0.3s ease, background-color 0.2s, border-color 0.2s, color 0.2s;
-            pointer-events: none;
-        }
-
-        .video-container.controls-active:not(.hide-cursor) #epg-toggle-btn:not(.hidden) {
+.video-container.controls-active:not(.hide-cursor) #epg-toggle-btn:not(.hidden) {
             opacity: 1;
             transform: translateY(0);
             pointer-events: auto;
         }
-
-        .video-container.hide-cursor {
+.video-container.hide-cursor {
             cursor: none !important;
         }
-
-        .video-container.hide-cursor * {
+.video-container.hide-cursor * {
             cursor: none !important;
         }
-
-        .player-float-controls .ctrl-btn {
+.player-float-controls .ctrl-btn {
             display: flex;
             align-items: center;
             justify-content: center;
@@ -310,16 +236,14 @@
             outline: none;
             flex-shrink: 0;
         }
-
-        .player-float-controls .ctrl-btn:hover {
+.player-float-controls .ctrl-btn:hover {
             background: #ef4444;
             border-color: #ef4444;
             color: #fff;
             box-shadow: 0 4px 16px rgba(239, 68, 68, 0.4);
             transform: scale(1.08);
         }
-
-        .player-float-controls .quality-select {
+.player-float-controls .quality-select {
             appearance: none;
             padding: 6px 28px 6px 10px;
             height: 32px;
@@ -336,28 +260,24 @@
             transition: all 0.2s ease;
             outline: none;
         }
-
-        .player-float-controls .quality-select:hover,
+.player-float-controls .quality-select:hover,
         .player-float-controls .quality-select:focus {
             background-color: rgba(0, 0, 0, 0.7);
             border-color: var(--accent);
             box-shadow: 0 4px 16px var(--accent-glow);
         }
-
-        .player-float-controls .quality-select option {
+.player-float-controls .quality-select option {
             background: #111;
             color: #eee;
         }
-
-        /* Toasts */
+/* Toasts */
         #toast-container {
             position: fixed;
             top: 24px;
             right: 24px;
             z-index: 1000;
         }
-
-        .toast {
+.toast {
             background: rgba(15, 15, 15, 0.9);
             backdrop-filter: blur(12px);
             border: 1px solid var(--glass-border);
@@ -370,128 +290,185 @@
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
             animation: slideIn 0.3s ease-out forwards;
         }
-
-        @keyframes slideIn {
-            from {
-                transform: translateX(100%);
-                opacity: 0;
-            }
-
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-
-        /* Hide timeline & time display for live streams (Chromium native controls) */
-        video.is-live::-webkit-media-controls-timeline,
-        video.is-live::-webkit-media-controls-current-time-display,
-        video.is-live::-webkit-media-controls-time-remaining-display {
-            display: none !important;
-        }
-
-        /* Ẩn nút fullscreen mặc định của native controls để dùng nút custom */
-        video::-webkit-media-controls-fullscreen-button {
-            display: none !important;
-        }
-
-        /* EPG Panel Styles */
+/* EPG Panel Styles */
         #epg-panel {
             transform: translateX(-100%);
             transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
             z-index: 40;
         }
-
-        #epg-panel.open {
+#epg-panel.open {
             transform: translateX(0);
         }
-
-        .epg-item {
+.epg-item {
             border-left: 2px solid transparent;
             transition: all 0.2s;
         }
-
-        .epg-item.current {
+.epg-item.current {
             background: rgba(99, 102, 241, 0.1);
             border-left-color: var(--accent);
         }
-
-        .epg-progress {
+.epg-progress {
             height: 2px;
             background: rgba(255, 255, 255, 0.1);
             border-radius: 1px;
             overflow: hidden;
             margin-top: 4px;
         }
-
-        .epg-progress-bar {
+.epg-progress-bar {
             height: 100%;
             background: var(--accent);
             width: 0%;
             transition: width 0.3s;
         }
-
-        /* ===== XEM PHIM (học kiểu film4k.net: nền đen, điểm nhấn đỏ) ===== */
-        .mode-tab {
-            transition: all 0.2s;
+.movie-nav-btn {
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+            color: rgba(255, 255, 255, 0.65);
+            background: transparent;
+            border: none;
+            cursor: pointer;
             white-space: nowrap;
         }
-
-        .mode-tab-active {
-            background: #e50914 !important;
-            color: #fff !important;
-            box-shadow: 0 4px 16px rgba(229, 9, 20, 0.45);
+.movie-nav-btn:hover {
+            color: #fff;
         }
-
-        body.movie-mode #sidebar {
-            display: none !important;
+.movie-nav-btn.active {
+            background: rgba(255, 255, 255, 0.14);
+            color: #fff;
         }
-
-        body.movie-mode #category-tabs-box {
-            display: none !important;
+.movie-page-wrap {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 20px;
         }
-
-        body.movie-mode #main-wrap {
-            height: 100% !important;
+.movie-rows-wrap {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 20px 32px;
         }
-
-        body.movie-mode #main-player {
-            flex: none !important;
-            aspect-ratio: 16/9 !important;
-            max-height: 40vh;
-        }
-
-        #movie-view {
-            display: none;
-        }
-
-        body.movie-mode #movie-view {
-            display: block;
-            flex: 1 1 auto;
-            min-height: 0;
-            overflow-y: auto;
-        }
-
-        .movie-row {
+/* Banner phim lớn đầu trang */
+        .movie-hero {
+            position: relative;
+            min-height: 78vh;
             display: flex;
-            gap: 12px;
+            align-items: flex-end;
+            background: #111;
+            overflow: hidden;
+        }
+.movie-hero-bg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+.movie-hero-shade {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(0, 0, 0, 0.93) 0%, rgba(0, 0, 0, 0.6) 55%, rgba(0, 0, 0, 0.1) 100%), linear-gradient(0deg, rgba(0, 0, 0, 0.95) 0%, transparent 55%);
+        }
+.movie-hero-body {
+            position: relative;
+            padding: 32px 20px 56px;
+            max-width: 1280px;
+            margin: 0 auto;
+            width: 100%;
+        }
+.movie-hero-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: rgba(0, 0, 0, 0.55);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            color: #fff;
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 5;
+        }
+.movie-hero-arrow:hover {
+            background: #e50914;
+        }
+.movie-hero-dots {
+            position: absolute;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 6px;
+            z-index: 5;
+        }
+.movie-hero-dots span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.35);
+            cursor: pointer;
+        }
+.movie-hero-dots span.active {
+            background: #e50914;
+            width: 22px;
+            border-radius: 999px;
+        }
+/* Hàng phim cuộn ngang */
+        .movie-row-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin: 26px 0 12px;
+        }
+.movie-row-head h3 {
+            font-size: 20px;
+            font-weight: 800;
+            color: #fff;
+        }
+.movie-row-tools {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+.movie-row-arrow {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 14px;
+            cursor: pointer;
+        }
+.movie-row-arrow:hover {
+            background: #e50914;
+        }
+.movie-row {
+            display: flex;
+            gap: 14px;
             overflow-x: auto;
             padding-bottom: 8px;
             scroll-snap-type: x mandatory;
+            scrollbar-width: none;
         }
-
-        .movie-card {
+.movie-row::-webkit-scrollbar {
+            display: none;
+        }
+.movie-card {
             flex: 0 0 auto;
-            width: 150px;
+            width: 180px;
             cursor: pointer;
             scroll-snap-align: start;
+            transition: transform 0.25s;
         }
-
-        .movie-card:hover .movie-poster img {
-            transform: scale(1.05);
+.movie-card:hover {
+            transform: scale(1.04);
         }
-
-        .movie-poster {
+.movie-card:hover .movie-poster img {
+            transform: scale(1.06);
+        }
+.movie-poster {
             position: relative;
             aspect-ratio: 2/3;
             border-radius: 12px;
@@ -499,34 +476,30 @@
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.06);
         }
-
-        .movie-poster img {
+.movie-poster img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             transition: transform 0.3s;
             display: block;
         }
-
-        .movie-badge {
+.movie-badge {
             position: absolute;
             top: 6px;
             left: 6px;
             background: #e50914;
             color: #fff;
-            font-size: 9px;
+            font-size: 10px;
             font-weight: 700;
-            padding: 2px 6px;
+            padding: 2px 7px;
             border-radius: 6px;
         }
-
-        .movie-badge-ep {
+.movie-badge-ep {
             left: auto;
             right: 6px;
             background: rgba(0, 0, 0, 0.75);
         }
-
-        .movie-poster-fallback {
+.movie-poster-fallback {
             display: none;
             position: absolute;
             inset: 0;
@@ -534,68 +507,145 @@
             justify-content: center;
             text-align: center;
             padding: 8px;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 600;
             color: rgba(255, 255, 255, 0.6);
         }
-
-        .movie-hero {
-            position: relative;
-            border-radius: 16px;
-            overflow: hidden;
-            min-height: 280px;
+.movie-top10-item {
             display: flex;
             align-items: flex-end;
-            background: #111;
-            border: 1px solid rgba(255, 255, 255, 0.06);
+            flex: 0 0 auto;
+            scroll-snap-align: start;
         }
-
-        .movie-hero-bg {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
+.movie-top10-rank {
+            font-size: 110px;
+            line-height: 0.75;
+            font-weight: 800;
+            color: rgba(255, 255, 255, 0.22);
+            margin-right: -22px;
+            margin-bottom: -4px;
+            z-index: 1;
         }
-
-        .movie-hero-shade {
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(90deg, rgba(0, 0, 0, 0.92) 0%, rgba(0, 0, 0, 0.55) 55%, rgba(0, 0, 0, 0.15) 100%), linear-gradient(0deg, rgba(0, 0, 0, 0.9) 0%, transparent 60%);
+.movie-top10-item .movie-card {
+            width: 170px;
         }
-
-        .movie-hero-body {
-            position: relative;
-            padding: 20px;
-            max-width: 640px;
-        }
-
-        .movie-btn-red {
+.movie-btn-red {
             background: #e50914;
             color: #fff;
         }
-
-        .movie-btn-red:hover {
+.movie-btn-red:hover {
             background: #f6121d;
         }
-
-        .movie-type-btn.active {
-            background: #e50914 !important;
-            color: #fff !important;
-            border-color: transparent !important;
+/* Thẻ xem trước khi di chuột vào 1 phim (kiểu film4k) */
+        .movie-preview {
+            position: fixed;
+            z-index: 85;
+            width: 320px;
+            max-width: calc(100vw - 24px);
+            background: #141414;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
         }
-
-        .movie-grid {
+.movie-preview img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            display: block;
+        }
+.movie-preview-body {
+            padding: 12px 14px 14px;
+        }
+.movie-preview-body h4 {
+            font-size: 15px;
+            font-weight: 800;
+            color: #fff;
+            line-height: 1.3;
+        }
+.movie-preview-body p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+            line-height: 1.5;
+            margin-top: 6px;
+        }
+.movie-preview-btns {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+.movie-preview-btns button {
+            padding: 7px 12px;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.07);
+            color: #fff;
+        }
+.movie-preview-btns button.primary {
+            background: #e50914;
+            border-color: #e50914;
+        }
+/* Nút Yêu thích / Theo dõi / Chia sẻ ở trang chi tiết */
+        .movie-detail-btn {
+            padding: 10px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            font-weight: 700;
+            cursor: pointer;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            background: rgba(255, 255, 255, 0.07);
+            color: #fff;
+        }
+.movie-detail-btn.saved {
+            background: #e50914;
+            border-color: #e50914;
+        }
+/* Chân trang kiểu film4k */
+        .movie-footer {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 32px 20px 48px;
+            border-top: 1px solid rgba(255, 255, 255, 0.07);
+            display: flex;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+.movie-footer h4 {
+            font-size: 12px;
+            font-weight: 800;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            margin-bottom: 10px;
+        }
+.movie-footer button,
+        .movie-footer a {
+            display: block;
+            background: none;
+            border: none;
+            padding: 3px 0;
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.55);
+            cursor: pointer;
+            text-align: left;
+        }
+.movie-footer button:hover,
+        .movie-footer a:hover {
+            color: #fff;
+        }
+.movie-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-            gap: 14px;
+            grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+            gap: 16px;
         }
-
-        .movie-grid .movie-card {
+.movie-grid .movie-card {
             width: 100%;
         }
-
-        .movie-ep-btn {
+.movie-ep-btn {
             min-width: 76px;
             padding: 8px 12px;
             border-radius: 10px;
@@ -604,35 +654,91 @@
             font-size: 12px;
             font-weight: 600;
             color: #ededed;
+            cursor: pointer;
         }
-
-        .movie-ep-btn:hover {
+.movie-ep-btn:hover {
             border-color: #e50914;
             color: #fff;
         }
-
-        .movie-ep-btn.playing {
+.movie-ep-btn.playing {
             background: #e50914;
             border-color: #e50914;
             color: #fff;
             box-shadow: 0 0 0 1px #e50914, 0 4px 14px rgba(229, 9, 20, 0.45);
         }
-
-        .line-clamp-2 {
+/* Trang xem phim: trình phát lớn + danh sách tập bên cạnh */
+        #main-player.movie-watch-player {
+            flex: none !important;
+            aspect-ratio: 16/9 !important;
+            width: 100% !important;
+            max-height: 72vh;
+            border-radius: 16px !important;
+        }
+.movie-watch-layout {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+.movie-watch-main {
+            flex: 1;
+            min-width: 0;
+        }
+.movie-watch-side {
+            width: 300px;
+            flex: none;
+            max-height: 72vh;
+            overflow-y: auto;
+        }
+@media (max-width: 900px) {
+            .movie-watch-layout { flex-direction: column; }
+            .movie-watch-side { width: 100%; max-height: none; }
+        }
+.movie-watch-ep {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            text-align: left;
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.07);
+            color: #ededed;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 8px;
+        }
+.movie-watch-ep:hover {
+            border-color: #e50914;
+        }
+.movie-watch-ep.playing {
+            border-color: #e50914;
+            box-shadow: 0 0 0 1px #e50914;
+        }
+.movie-watch-ep .on-air {
+            margin-left: auto;
+            background: #e50914;
+            color: #fff;
+            font-size: 9px;
+            font-weight: 700;
+            padding: 2px 6px;
+            border-radius: 6px;
+            white-space: nowrap;
+        }
+.line-clamp-2 {
             display: -webkit-box;
             -webkit-line-clamp: 2;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
-
-        .line-clamp-3 {
+.line-clamp-3 {
             display: -webkit-box;
             -webkit-line-clamp: 3;
             -webkit-box-orient: vertical;
             overflow: hidden;
         }
-
-        /* === Bảng trò chơi mini (điểm ảo, giải trí, không đổi thưởng) === */
+/* === Bảng trò chơi mini (điểm ảo, giải trí, không đổi thưởng) === */
         #game-fab {
             position: fixed;
             right: 20px;
@@ -652,13 +758,11 @@
             justify-content: center;
             transition: transform 0.2s ease, background 0.2s ease;
         }
-
-        #game-fab:hover {
+#game-fab:hover {
             background: #2a2a2a;
             transform: scale(1.06);
         }
-
-        #game-panel {
+#game-panel {
             position: fixed;
             right: 16px;
             bottom: 88px;
@@ -673,12 +777,10 @@
             display: none;
             color: #ededed;
         }
-
-        #game-panel.open {
+#game-panel.open {
             display: block;
         }
-
-        .game-tab-btn {
+.game-tab-btn {
             flex: 1;
             padding: 7px 4px;
             border-radius: 8px;
@@ -689,13 +791,11 @@
             font-weight: 700;
             cursor: pointer;
         }
-
-        .game-tab-btn.active {
+.game-tab-btn.active {
             background: #f5b90d;
             color: #111;
         }
-
-        .game-dice-box {
+.game-dice-box {
             flex: 1;
             aspect-ratio: 1/1;
             max-width: 96px;
@@ -708,22 +808,18 @@
             justify-content: center;
             gap: 2px;
         }
-
-        .game-dice-box .game-dice-face {
+.game-dice-box .game-dice-face {
             font-size: 34px;
             line-height: 1;
         }
-
-        .game-dice-box .game-dice-name {
+.game-dice-box .game-dice-name {
             font-size: 11px;
             color: rgba(255, 255, 255, 0.65);
         }
-
-        .game-dice-box.tx .game-dice-face {
+.game-dice-box.tx .game-dice-face {
             font-size: 40px;
         }
-
-        .baucua-cell {
+.baucua-cell {
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.09);
             border-radius: 12px;
@@ -736,24 +832,20 @@
             color: #ededed;
             transition: border-color 0.15s ease, background 0.15s ease;
         }
-
-        .baucua-cell .game-cell-emoji {
+.baucua-cell .game-cell-emoji {
             font-size: 26px;
             line-height: 1;
         }
-
-        .baucua-cell .game-cell-name {
+.baucua-cell .game-cell-name {
             font-size: 12px;
             font-weight: 600;
         }
-
-        .baucua-cell.selected {
+.baucua-cell.selected {
             border-color: #fbbf24;
             background: rgba(251, 191, 36, 0.14);
             box-shadow: 0 0 0 1px #fbbf24;
         }
-
-        .taixiu-opt {
+.taixiu-opt {
             flex: 1;
             background: rgba(255, 255, 255, 0.06);
             border: 1px solid rgba(255, 255, 255, 0.09);
@@ -764,14 +856,12 @@
             text-align: center;
             transition: border-color 0.15s ease, background 0.15s ease;
         }
-
-        .taixiu-opt.selected {
+.taixiu-opt.selected {
             border-color: #fbbf24;
             background: rgba(251, 191, 36, 0.14);
             box-shadow: 0 0 0 1px #fbbf24;
         }
-
-        .game-btn-yellow {
+.game-btn-yellow {
             background: #f5b90d;
             color: #111;
             font-weight: 800;
@@ -779,17 +869,14 @@
             border-radius: 12px;
             cursor: pointer;
         }
-
-        .game-btn-yellow:hover {
+.game-btn-yellow:hover {
             background: #ffc81f;
         }
-
-        .game-btn-yellow:disabled {
+.game-btn-yellow:disabled {
             opacity: 0.5;
             cursor: default;
         }
-
-        .game-btn-dark {
+.game-btn-dark {
             background: rgba(255, 255, 255, 0.09);
             color: #ededed;
             font-weight: 600;
@@ -797,12 +884,10 @@
             border-radius: 12px;
             cursor: pointer;
         }
-
-        .game-btn-dark:hover {
+.game-btn-dark:hover {
             background: rgba(255, 255, 255, 0.15);
         }
-
-        .music-track {
+.music-track {
             width: 100%;
             display: flex;
             align-items: center;
@@ -815,29 +900,94 @@
             cursor: pointer;
             color: #ededed;
         }
-
-        .music-track.playing {
+.music-track.playing {
             border-color: #fbbf24;
             background: rgba(251, 191, 36, 0.12);
             box-shadow: 0 0 0 1px #fbbf24;
         }
-
-        .music-track .music-play-ico {
+.music-track .music-play-ico {
             font-size: 15px;
             color: #f5b90d;
             flex-shrink: 0;
         }
-
-        #game-panel input[type="range"] {
+#game-panel input[type="range"] {
             accent-color: #f5b90d;
         }
-    </style>
+/* CSS khung moi kieu film4k */
+
+/* ===== Khung moi kieu film4k: nen den, chu trang/xam, diem nhan do ===== */
+html, body { margin: 0; padding: 0; background: #000; color: #ededed; }
+#f4k { height: 100vh; display: flex; flex-direction: column; background: #000; overflow: hidden; }
+#f4k-topbar {
+    flex: none; display: flex; align-items: center; gap: 14px;
+    height: 64px; padding: 0 20px; background: #000;
+    border-bottom: 1px solid rgba(255,255,255,0.07); z-index: 80;
+}
+.f4k-logo {
+    background: none; border: 0; cursor: pointer; white-space: nowrap;
+    font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.5px; padding: 0;
+}
+.f4k-logo span { color: #e50914; }
+.f4k-nav {
+    display: flex; gap: 2px; background: rgba(255,255,255,0.07);
+    border-radius: 999px; padding: 4px; overflow-x: auto; scrollbar-width: none;
+    max-width: 46vw;
+}
+.f4k-nav::-webkit-scrollbar { display: none; }
+.movie-nav-btn {
+    flex: none; padding: 7px 14px; border-radius: 999px; border: 0;
+    background: transparent; color: rgba(255,255,255,0.75);
+    font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.movie-nav-btn:hover { color: #fff; background: rgba(255,255,255,0.08); }
+.movie-nav-btn.active { background: #2e2e2e; color: #fff; }
+.f4k-search {
+    margin-left: auto; display: flex; align-items: center; gap: 8px;
+    background: rgba(255,255,255,0.07); border-radius: 999px;
+    padding: 6px 6px 6px 12px; min-width: 190px;
+}
+.f4k-search input {
+    background: none; border: 0; outline: 0; color: #fff;
+    font-size: 13px; flex: 1; min-width: 0;
+}
+.f4k-search input::placeholder { color: rgba(255,255,255,0.35); }
+.f4k-search button {
+    background: #e50914; color: #fff; border: 0; border-radius: 999px;
+    padding: 6px 14px; font-size: 12px; font-weight: 700; cursor: pointer;
+}
+.f4k-avatar {
+    width: 36px; height: 36px; border-radius: 50%; background: #e50914;
+    color: #fff; display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 12px; flex: none;
+}
+#movie-view { flex: 1; min-height: 0; overflow-y: auto; background: #000; }
+#tv-view { flex: 1; min-height: 0; overflow: hidden; background: #050505; position: relative; }
+#tv-view .tv-layout { height: 100%; width: 100%; }
+.f4k-genres {
+    display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+    padding: 18px 32px 6px;
+}
+.f4k-genres::-webkit-scrollbar { display: none; }
+.f4k-genre-chip {
+    flex: none; padding: 8px 16px; border-radius: 999px;
+    background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.06);
+    color: #ddd; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.f4k-genre-chip:hover { color: #fff; background: rgba(255,255,255,0.12); }
+.f4k-genre-chip.active { background: #e50914; border-color: #e50914; color: #fff; }
+@media (max-width: 900px) {
+    #f4k-topbar { flex-wrap: wrap; height: auto; padding: 8px 12px; gap: 8px; }
+    .f4k-nav { max-width: 100%; order: 3; flex: 1 1 100%; }
+    .f4k-search { min-width: 140px; flex: 1; }
+    .f4k-genres { padding: 14px 16px 4px; }
+}
+</style>
 </head>
 
 <body class="selection:bg-indigo-500/30">
     <div id="toast-container"></div>
 
-    <!-- Nút xúc xắc nổi: mở bảng trò chơi mini (điểm ảo, giải trí, không đổi thưởng) -->
+<!-- Nút xúc xắc nổi: mở bảng trò chơi mini (điểm ảo, giải trí, không đổi thưởng) -->
     <button id="game-fab" onclick="toggleGamePanel()" title="Trò chơi" aria-label="Mở trò chơi">🎲</button>
 
     <!-- Bảng trò chơi mini -->
@@ -873,6 +1023,7 @@
                 <button class="game-btn-yellow flex-1 py-3 text-sm" id="bc-roll-btn" onclick="rollBaucua()">Lắc xúc xắc</button>
                 <button class="game-btn-dark px-4 py-3 text-sm" onclick="clearBaucuaBets()">Xoá cược</button>
             </div>
+            <button class="game-btn-yellow w-full py-3 text-sm mt-2" id="bc-reload-btn" onclick="reloadGamePoints()" style="display:none">🔄 Nạp lại 1000 điểm</button>
         </div>
 
         <!-- Tab Tài xỉu -->
@@ -893,6 +1044,7 @@
                 <button class="game-btn-yellow flex-1 py-3 text-sm" id="tx-roll-btn" onclick="rollTaixiu()">Lắc</button>
                 <button class="game-btn-dark px-4 py-3 text-sm" id="tx-bet-btn" onclick="cycleTaixiuBet()">Cược 100</button>
             </div>
+            <button class="game-btn-yellow w-full py-3 text-sm mt-2" id="tx-reload-btn" onclick="reloadGamePoints()" style="display:none">🔄 Nạp lại 1000 điểm</button>
         </div>
 
         <!-- Tab Nhạc -->
@@ -919,9 +1071,112 @@
         </div>
     </div>
 
-    <div class="flex flex-col landscape:flex-row h-screen w-screen p-3 gap-3 overflow-hidden box-border">
+    <!-- KHUNG MOI KIEU film4k: trang chu la Xem phim, Truyen hinh la 1 tab -->
+    <div id="f4k">
 
-        <!-- SIDEBAR -->
+    <header id="f4k-topbar">
+        <button class="f4k-logo" onclick="movieNavHome()">H&amp;M <span>Player</span></button>
+        <nav class="f4k-nav">
+            <button class="movie-nav-btn active" data-mnav="home" onclick="movieNavHome()">Trang chủ</button>
+            <button class="movie-nav-btn" data-mnav="phim-le" data-mtype="phim-le" onclick="movieNavType('phim-le','Phim lẻ')">Phim lẻ</button>
+            <button class="movie-nav-btn" data-mnav="phim-bo" data-mtype="phim-bo" onclick="movieNavType('phim-bo','Phim bộ')">Phim bộ</button>
+            <button class="movie-nav-btn" data-mnav="tv" onclick="switchMode('tv')">Truyền hình</button>
+            <button class="movie-nav-btn" data-mnav="the-thao" onclick="movieNavSports()">Thể thao</button>
+            <button class="movie-nav-btn" data-mnav="favs" onclick="showMovieFavs()">♥ Danh sách của tôi</button>
+        </nav>
+        <div class="f4k-search">
+            <i data-lucide="search" class="w-4 h-4 text-muted shrink-0"></i>
+            <input type="text" id="movie-search-input" placeholder="Tìm phim, diễn viên..." onkeydown="if(event.key==='Enter') searchMovies()">
+            <button onclick="searchMovies()">Tìm</button>
+        </div>
+        <div class="f4k-avatar" title="HM">HM</div>
+    </header>
+
+        <!-- TRANG XEM PHIM (mac dinh) -->
+        <div id="movie-view">
+            <div id="movie-home">
+                <div id="movie-hero"></div>
+                <div id="movie-genre-chips" class="f4k-genres"></div>
+                <div id="movie-rows" class="movie-rows-wrap"></div>
+            </div>
+<div id="movie-grid-wrap" class="hidden movie-page-wrap">
+                    <div class="flex items-center gap-2 mb-3">
+                        <button onclick="backToMovieHome()"
+                            class="shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white/10 border border-white/10 text-white">‹
+                            Quay lại</button>
+                        <h2 id="movie-grid-title" class="text-base font-bold text-white truncate flex-1"></h2>
+                    </div>
+                    <div id="movie-grid" class="movie-grid"></div>
+                    <div class="flex justify-center mt-4">
+                        <button id="movie-load-more" onclick="loadMoreMovies()"
+                            class="hidden px-5 py-2.5 rounded-xl text-xs font-bold bg-white/5 border border-white/5 text-white hover:bg-white/10">Xem
+                            thêm</button>
+                    </div>
+                </div>
+<div id="movie-detail" class="hidden movie-page-wrap"></div>
+<div id="movie-watch" class="hidden movie-page-wrap">
+                    <div class="flex items-center gap-2 mb-3">
+                        <button onclick="backToMovieDetail()"
+                            class="shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white/10 border border-white/10 text-white">‹
+                            Quay lại</button>
+                        <h2 id="movie-watch-title" class="text-base font-bold text-white truncate flex-1"></h2>
+                    </div>
+                    <div class="movie-watch-layout">
+                        <div class="movie-watch-main">
+                            <div id="movie-player-slot"></div>
+                            <div class="flex items-center gap-3 mt-3 flex-wrap">
+                                <div class="flex-1 min-w-0">
+                                    <p id="movie-watch-name" class="text-sm font-bold text-white truncate"></p>
+                                    <p id="movie-watch-meta" class="text-xs text-muted truncate"></p>
+                                </div>
+                                <button onclick="backToMovieDetail()"
+                                    class="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 border border-white/10 text-white">Thông tin phim</button>
+                                <button id="movie-watch-next" onclick="playNextMovieEpisode()"
+                                    class="hidden px-4 py-2 rounded-xl text-xs font-bold text-white movie-btn-red">Tập tiếp theo ›</button>
+                            </div>
+                        </div>
+                        <aside class="movie-watch-side custom-scrollbar">
+                            <h3 class="text-sm font-bold text-white mb-1">Tập phim</h3>
+                            <p id="movie-watch-server" class="text-[11px] text-muted mb-2"></p>
+                            <div id="movie-watch-eps"></div>
+                        </aside>
+                    </div>
+                </div>
+<footer class="movie-footer">
+                    <div style="flex:1;min-width:220px">
+                        <p style="font-size:16px;font-weight:800;color:#fff">H&amp;M <span style="color:#e50914">Player</span></p>
+                        <p style="font-size:12px;color:rgba(255,255,255,.5);line-height:1.6;margin-top:8px">Xem phim chất lượng cao — chỉ dùng cá nhân để học hỏi nghiên cứu, giải trí không đổi thưởng.</p>
+                    </div>
+                    <div>
+                        <h4>Khám phá</h4>
+                        <button onclick="movieNavHome()">Trang chủ</button>
+                        <button onclick="movieNavType('phim-le','Phim lẻ')">Phim lẻ</button>
+                        <button onclick="movieNavType('phim-bo','Phim bộ')">Phim bộ</button>
+                        <button onclick="switchMode('tv')">Truyền hình</button>
+                        <button onclick="movieNavSports()">Thể thao</button>
+                    </div>
+                    <div>
+                        <h4>Thể loại phổ biến</h4>
+                        <button onclick="searchMoviesByText('Hành động')">Hành Động</button>
+                        <button onclick="searchMoviesByText('Tình cảm')">Tình Cảm</button>
+                        <button onclick="searchMoviesByText('Hài hước')">Hài Hước</button>
+                        <button onclick="searchMoviesByText('Kinh dị')">Kinh Dị</button>
+                        <button onclick="searchMoviesByText('Viễn tưởng')">Viễn Tưởng</button>
+                        <button onclick="searchMoviesByText('Phiêu lưu')">Phiêu Lưu</button>
+                    </div>
+                    <div>
+                        <h4>Hỗ trợ</h4>
+                        <button onclick="showMovieFavs()">♥ Danh sách của tôi</button>
+                        <button onclick="movieNavHome()">Về trang chủ</button>
+                    </div>
+                </footer>
+        </div>
+        <div id="movie-preview" class="movie-preview" style="display:none"></div>
+
+        <!-- TAB TRUYEN HINH (an mac dinh) -->
+        <div id="tv-view" style="display:none">
+            <div class="tv-layout flex flex-col landscape:flex-row h-full w-full gap-3 overflow-hidden box-border p-3">
+<!-- SIDEBAR -->
         <aside id="sidebar"
             class="order-2 landscape:order-1 flex-1 landscape:flex-none w-full landscape:w-[280px] lg:w-[320px] glass-panel rounded-3xl flex flex-col overflow-hidden transition-all duration-300 relative">
             <!-- Sidebar Header -->
@@ -993,24 +1248,8 @@
                 </button>
             </div>
         </aside>
-
-        <!-- MAIN PLAYER AREA WRAPPER -->
-        <div id="main-wrap"
-            class="order-1 landscape:order-2 flex-none landscape:flex-1 flex flex-col gap-3 landscape:gap-4 h-auto landscape:h-full overflow-hidden min-w-0 landscape:min-w-[320px]">
-            <!-- Chuyển chế độ: Truyền hình / Xem phim -->
-            <div id="mode-switch" class="flex gap-2 shrink-0">
-                <button id="mode-tv-btn" onclick="switchMode('tv')"
-                    class="mode-tab mode-tab-active flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border border-white/5 bg-white/5 text-muted hover:bg-white/10 flex items-center justify-center gap-2">
-                    <i data-lucide="tv" class="w-4 h-4"></i> Truyền hình
-                </button>
-                <button id="mode-movie-btn" onclick="switchMode('movie')"
-                    class="mode-tab flex-1 sm:flex-none px-4 py-2.5 rounded-xl text-xs font-bold uppercase tracking-wider border border-white/5 bg-white/5 text-muted hover:bg-white/10 flex items-center justify-center gap-2">
-                    <i data-lucide="clapperboard" class="w-4 h-4"></i> Xem phim
-                </button>
-            </div>
-
-            <!-- Video Container -->
-            <main id="main-player"
+                <div id="main-wrap" class="order-1 landscape:order-2 flex-none landscape:flex-1 flex flex-col gap-3 landscape:gap-4 h-auto landscape:h-full overflow-hidden min-w-0 landscape:min-w-[320px]">
+<main id="main-player"
                 class="w-full aspect-video landscape:aspect-auto landscape:flex-1 glass-panel rounded-xl landscape:rounded-none overflow-hidden relative shadow-2xl shrink-0">
                 <div class="w-full h-full bg-black relative video-container overflow-hidden">
                     <video id="video-player" class="w-full h-full object-contain" playsinline controls></video>
@@ -1129,94 +1368,14 @@
                     </button>
                 </div>
             </main>
-
-            <!-- Thanh phim đang phát (chỉ hiện ở chế độ Xem phim) -->
-            <div id="movie-now-bar"
-                class="hidden shrink-0 glass-panel rounded-2xl px-4 py-2.5 items-center gap-3">
-                <span class="w-2 h-2 rounded-full shrink-0" style="background:#e50914"></span>
-                <div class="flex-1 min-w-0">
-                    <p class="text-xs font-semibold text-white truncate"><span id="movie-now-title">Chưa phát phim nào</span></p>
-                    <p id="movie-now-sub" class="text-[10px] text-muted truncate">Chọn 1 tập bên dưới để xem</p>
-                </div>
-                <button id="movie-next-btn" onclick="playNextMovieEpisode()"
-                    class="hidden shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold text-white movie-btn-red">Tập tiếp
-                    theo</button>
-            </div>
-
-            <!-- Category Tabs (Separate Box) -->
-            <div id="category-tabs-box" class="glass-panel p-3 rounded-2xl shrink-0">
+<div id="category-tabs-box" class="glass-panel p-3 rounded-2xl shrink-0">
                 <div id="category-tabs" class="flex gap-2 overflow-x-auto pb-1 custom-scrollbar no-scrollbar">
                     <!-- Tabs rendered by JS -->
                 </div>
             </div>
-
-            <!-- KHU VỰC XEM PHIM (chỉ hiện ở chế độ Xem phim) -->
-            <div id="movie-view" class="custom-scrollbar">
-                <!-- Tìm kiếm + loại phim -->
-                <div class="glass-panel rounded-2xl p-3 mb-3">
-                    <div class="relative flex items-center mb-3">
-                        <i data-lucide="search"
-                            class="absolute left-3.5 w-4 h-4 text-muted pointer-events-none z-10"></i>
-                        <input type="text" id="movie-search-input" placeholder="Tìm phim..."
-                            class="w-full pl-10 pr-20 py-2 bg-black/40 border border-white/5 rounded-2xl text-xs text-white focus:outline-none focus:border-red-600/60 transition-all placeholder-white/30"
-                            onkeydown="if(event.key==='Enter') searchMovies()">
-                        <button onclick="searchMovies()"
-                            class="absolute right-1 top-1 bottom-1 px-3.5 rounded-lg text-[11px] font-bold text-white movie-btn-red">Tìm</button>
-                    </div>
-                    <div id="movie-type-btns" class="flex gap-2 overflow-x-auto custom-scrollbar no-scrollbar">
-                        <button data-mtype="phim-moi-cap-nhat"
-                            onclick="setMovieType('phim-moi-cap-nhat','Mới cập nhật')"
-                            class="movie-type-btn active px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-white/5 bg-white/5 text-muted hover:bg-white/10">Mới
-                            cập nhật</button>
-                        <button data-mtype="phim-le" onclick="setMovieType('phim-le','Phim lẻ')"
-                            class="movie-type-btn px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-white/5 bg-white/5 text-muted hover:bg-white/10">Phim
-                            lẻ</button>
-                        <button data-mtype="phim-bo" onclick="setMovieType('phim-bo','Phim bộ')"
-                            class="movie-type-btn px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-white/5 bg-white/5 text-muted hover:bg-white/10">Phim
-                            bộ</button>
-                        <button data-mtype="hoat-hinh" onclick="setMovieType('hoat-hinh','Hoạt hình')"
-                            class="movie-type-btn px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-white/5 bg-white/5 text-muted hover:bg-white/10">Hoạt
-                            hình</button>
-                        <button data-mtype="phim-chieu-rap"
-                            onclick="setMovieType('phim-chieu-rap','Phim chiếu rạp')"
-                            class="movie-type-btn px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-white/5 bg-white/5 text-muted hover:bg-white/10">Chiếu
-                            rạp</button>
-                        <button data-mtype="tv-shows" onclick="setMovieType('tv-shows','TV Shows')"
-                            class="movie-type-btn px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-white/5 bg-white/5 text-muted hover:bg-white/10">TV
-                            Shows</button>
-                    </div>
                 </div>
-
-                <!-- Trang chủ phim: banner + các hàng phim -->
-                <div id="movie-home">
-                    <div id="movie-hero" class="mb-5"></div>
-                    <div id="movie-rows"></div>
-                </div>
-
-                <!-- Lưới phim (Xem tất cả / kết quả tìm kiếm) -->
-                <div id="movie-grid-wrap" class="hidden">
-                    <div class="flex items-center gap-2 mb-3">
-                        <button onclick="backToMovieHome()"
-                            class="shrink-0 px-3 py-1.5 rounded-lg text-[11px] font-bold bg-white/10 border border-white/10 text-white">‹
-                            Quay lại</button>
-                        <h2 id="movie-grid-title" class="text-base font-bold text-white truncate flex-1"></h2>
-                    </div>
-                    <div id="movie-grid" class="movie-grid"></div>
-                    <div class="flex justify-center mt-4">
-                        <button id="movie-load-more" onclick="loadMoreMovies()"
-                            class="hidden px-5 py-2.5 rounded-xl text-xs font-bold bg-white/5 border border-white/5 text-white hover:bg-white/10">Xem
-                            thêm</button>
-                    </div>
-                </div>
-
-                <!-- Chi tiết phim -->
-                <div id="movie-detail" class="hidden"></div>
             </div>
-        </div>
-    </div>
-
-    <!-- Modal Thêm Kênh / Playlist (Popup Dialog) -->
-    <div id="add-dialog"
+<div id="add-dialog"
         class="absolute inset-0 z-[100] flex items-center justify-center bg-black/60 backdrop-blur-sm opacity-0 pointer-events-none transition-opacity duration-300">
         <div class="bg-[#111111] border border-white/10 rounded-2xl p-5 w-full max-w-sm flex flex-col gap-4 shadow-2xl transform scale-95 transition-transform duration-300"
             id="add-dialog-content">
@@ -1293,9 +1452,14 @@
 
         </div>
     </div>
+        </div>
+    </div>
 
-    </section>
-    </main>
+    <div id="movie-now-bar" style="display:none">
+        <span id="movie-now-title">Chưa phát phim nào</span>
+        <span id="movie-now-sub">Chọn 1 tập bên dưới để xem</span>
+        <button id="movie-next-btn" onclick="playNextMovieEpisode()" class="hidden">Tập tiếp theo</button>
+    </div>
 
     <script>
         // Khởi tạo icons
@@ -1891,6 +2055,7 @@
 
         // State for Category
         let currentCategory = 'Tất cả';
+        let tvSportsOnly = false; // Đang lọc chỉ kênh thể thao (tab Thể thao ở trang phim)
 
         // Render List - Updated for flat list with filter
         function renderChannels(channelsToRender) {
@@ -1962,6 +2127,7 @@
                 btn.className = `category-tab px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider border border-white/5 ${currentCategory === group ? 'active' : 'bg-white/5 text-muted hover:bg-white/10'}`;
                 btn.innerText = group;
                 btn.onclick = () => {
+                    tvSportsOnly = false; // Bấm nhóm kênh thì thôi lọc Thể thao
                     currentCategory = group;
                     renderCategoryTabs();
                     filterChannels();
@@ -1978,6 +2144,7 @@
             allChannels = channels;
             searchInput.value = '';
             currentCategory = 'Tất cả';
+            tvSportsOnly = false;
             renderCategoryTabs();
             filterChannels();
             showToast(`Đã tải thành công ${allChannels.length} kênh.`);
@@ -2135,6 +2302,11 @@
                     c.name.toLowerCase().includes(query) ||
                     (c.group || '').toLowerCase().includes(query)
                 );
+            }
+
+            // 3. Lọc Thể thao (khi bấm tab Thể thao ở trang phim)
+            if (typeof tvSportsOnly !== 'undefined' && tvSportsOnly) {
+                filtered = filtered.filter(isSportsChannel);
             }
 
             // Render lại danh sách flat
@@ -3376,7 +3548,7 @@
         // Quảng cáo PhimAPI 14:59-15:35 (giống app HQH): tới đó thì tua thẳng tới 15:35
         const MOVIE_AD_SKIP_START = 14 * 60 + 59; // 899 giây
         const MOVIE_AD_SKIP_END = 15 * 60 + 35;   // 935 giây
-        let currentMode = 'tv';
+        let currentMode = 'movie'; // trang chu cua web la Xem phim
         let currentPlayingIsMovie = false;
         let movieAdSkipEnabled = true;
         let movieAdTimer = null;
@@ -3432,31 +3604,277 @@
             return movieFetch(PHIMAPI_BASE + '/v1/api/tim-kiem?keyword=' + encodeURIComponent(keyword) + '&page=' + page + '&limit=24').then(movieParseList);
         }
 
-        function movieCardHTML(m) {
+        // Bộ nhớ phim đã hiện (để thẻ xem trước + Yêu thích dùng lại, không cần tải lại)
+        const movieCardCache = {};
+
+        function movieCardHTML(m, rank) {
+            if (m && m.slug) movieCardCache[m.slug] = m;
             const img = movieImg(m.poster_url || m.thumb_url);
             const ep = esc(m.episode_current || '');
-            const meta = [m.year, m.time || ''].filter(Boolean).join(' • ');
-            return '<div class="movie-card" onclick="openMovieDetail(\'' + esc(m.slug) + '\')">'
+            const metaParts = [m.year, m.time || ''].filter(Boolean);
+            const meta = metaParts.join(' • ');
+            const rating = (m.tmdb && m.tmdb.vote_average) ? String(m.tmdb.vote_average) : '';
+            let card = '<div class="movie-card" data-slug="' + esc(m.slug) + '" onclick="openMovieDetail(\'' + esc(m.slug) + '\')">'
                 + '<div class="movie-poster">'
                 + (img ? '<img src="' + esc(img) + '" alt="" loading="lazy" onerror="this.style.display=\'none\';var f=this.parentElement.querySelector(\'.movie-poster-fallback\');if(f)f.style.display=\'flex\';">' : '')
                 + '<span class="movie-poster-fallback">' + esc(m.name || '') + '</span>'
                 + (m.quality ? '<span class="movie-badge">' + esc(m.quality) + '</span>' : '')
                 + (ep ? '<span class="movie-badge movie-badge-ep">' + ep + '</span>' : '')
                 + '</div>'
-                + '<p class="text-xs font-bold text-white truncate mt-2">' + esc(m.name || '') + '</p>'
-                + (m.origin_name ? '<p class="text-[10px] text-muted truncate">' + esc(m.origin_name) + '</p>' : '')
-                + (meta ? '<p class="text-[10px] text-muted truncate">' + esc(meta) + '</p>' : '')
+                + '<p class="text-sm font-bold text-white truncate mt-2">' + esc(m.name || '') + '</p>'
+                + (m.origin_name ? '<p class="text-[11px] text-muted truncate">' + esc(m.origin_name) + '</p>' : '')
+                + ((meta || rating) ? '<p class="text-[11px] text-muted truncate">' + esc(meta) + (rating ? (meta ? ' • ' : '') + '<span style="color:#f5c518">★ ' + esc(rating) + '</span>' : '') + '</p>' : '')
                 + '</div>';
+            if (rank) return '<div class="movie-top10-item"><span class="movie-top10-rank">' + rank + '</span>' + card + '</div>';
+            return card;
         }
 
-        function movieRowHTML(title, items, type, label) {
+        // ---------- Yêu thích / Danh sách của tôi (lưu ở bộ nhớ trình duyệt) ----------
+        const MOVIE_FAVS_KEY = 'hm_movie_favs';
+        function getMovieFavs() {
+            try { const a = JSON.parse(localStorage.getItem(MOVIE_FAVS_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+            catch (e) { return []; }
+        }
+        function saveMovieFavs(list) {
+            try { localStorage.setItem(MOVIE_FAVS_KEY, JSON.stringify(list)); } catch (e) { /* bỏ qua */ }
+        }
+        function isMovieFav(slug) {
+            return getMovieFavs().some(function (f) { return f.slug === slug; });
+        }
+        function favMovieData(m) {
+            return { slug: m.slug, name: m.name, origin_name: m.origin_name || '', poster_url: m.poster_url || '', thumb_url: m.thumb_url || '', year: m.year || '', quality: m.quality || '', lang: m.lang || '', episode_current: m.episode_current || '', time: m.time || '', tmdb: m.tmdb || null };
+        }
+        function toggleMovieFav(slug) {
+            const list = getMovieFavs();
+            const i = list.findIndex(function (f) { return f.slug === slug; });
+            if (i >= 0) {
+                list.splice(i, 1);
+                saveMovieFavs(list);
+                showToast('Đã bỏ khỏi Danh sách của tôi.', 'success');
+            } else {
+                const m = (movieDetail && movieDetail.movie && movieDetail.movie.slug === slug) ? movieDetail.movie : movieCardCache[slug];
+                if (!m) { showToast('Chưa tải được thông tin phim.', 'error'); return; }
+                list.unshift(favMovieData(m));
+                saveMovieFavs(list);
+                showToast('Đã thêm vào Danh sách của tôi.', 'success');
+            }
+            updateDetailFavButtons();
+            const pb = document.getElementById('movie-preview-favbtn');
+            if (pb) pb.textContent = isMovieFav(slug) ? '✓ Đã lưu' : '＋ Thêm vào danh sách';
+            const gridTitle = document.getElementById('movie-grid-title');
+            if (gridTitle && gridTitle.textContent === 'Danh sách của tôi') showMovieFavs();
+        }
+        function updateDetailFavButtons() {
+            if (!movieDetail) return;
+            const slug = movieDetail.movie.slug;
+            const saved = isMovieFav(slug);
+            const fav = document.getElementById('movie-fav-btn');
+            if (fav) { fav.textContent = saved ? '♥ Đã yêu thích' : '♥ Yêu thích'; fav.classList.toggle('saved', saved); }
+            const fol = document.getElementById('movie-follow-btn');
+            if (fol) { fol.textContent = saved ? '✓ Đang theo dõi' : '+ Theo dõi'; fol.classList.toggle('saved', saved); }
+        }
+        function showMovieFavs() {
+            if (currentMode !== 'movie') switchMode('movie');
+            hideMovieWatch();
+            hideMoviePreview();
+            setMovieNavActive('favs');
+            setMovieTypeActive(null);
+            document.getElementById('movie-home').classList.add('hidden');
+            document.getElementById('movie-detail').classList.add('hidden');
+            document.getElementById('movie-grid-wrap').classList.remove('hidden');
+            document.getElementById('movie-grid-title').textContent = 'Danh sách của tôi';
+            const favs = getMovieFavs();
+            document.getElementById('movie-grid').innerHTML = favs.length
+                ? favs.map(movieCardHTML).join('')
+                : '<p class="text-xs text-muted p-4">Chưa có phim nào được lưu. Bấm ♥ Yêu thích ở trang chi tiết của 1 phim để lưu lại đây.</p>';
+            document.getElementById('movie-load-more').classList.add('hidden');
+            const mv = document.getElementById('movie-view');
+            if (mv) mv.scrollTop = 0;
+        }
+        function searchMoviesByText(text) {
+            const inp = document.getElementById('movie-search-input');
+            if (inp) inp.value = text;
+            searchMovies();
+        }
+
+        // ---------- Chia sẻ phim (sao chép địa chỉ, mở lại được đúng phim đó) ----------
+        function movieDetailUrl(slug) {
+            try { return location.href.split('#')[0] + '#phim/' + slug; }
+            catch (e) { return '#phim/' + slug; }
+        }
+        function fallbackShareCopy(text) {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast('Đã sao chép địa chỉ phim.', 'success');
+            } catch (e) { showToast('Không sao chép được, địa chỉ phim: ' + text, 'error'); }
+        }
+        function shareMovieDetail() {
+            if (!movieDetail) return;
+            const url = movieDetailUrl(movieDetail.movie.slug);
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(
+                    function () { showToast('Đã sao chép địa chỉ phim.', 'success'); },
+                    function () { fallbackShareCopy(url); }
+                );
+            } else fallbackShareCopy(url);
+        }
+
+        // ---------- Phim liên quan ----------
+        function movieTypeToList(type) {
+            if (type === 'single') return 'phim-le';
+            if (type === 'series') return 'phim-bo';
+            if (type === 'hoathinh') return 'hoat-hinh';
+            if (type === 'tvshows') return 'tv-shows';
+            return 'phim-moi-cap-nhat';
+        }
+        async function loadMovieRelated(m) {
+            const box = document.getElementById('movie-related');
+            if (!box || !m) return;
+            let items = [];
+            const cache = movieHomeCache || {};
+            ['moi', 'le', 'bo'].forEach(function (k) { const v = cache[k]; if (v && v.items) items = items.concat(v.items); });
+            items = items.filter(function (x) { return x.slug !== m.slug; });
+            const cats = (m.category || []).map(function (c) { return c.name; });
+            const sameType = items.filter(function (x) { return x.type === m.type; });
+            const sameCat = items.filter(function (x) {
+                return x.type !== m.type && (x.category || []).some(function (c) { return cats.indexOf(c.name) >= 0; });
+            });
+            let related = sameType.concat(sameCat).concat(items.filter(function (x) { return sameType.indexOf(x) < 0 && sameCat.indexOf(x) < 0; })).slice(0, 10);
+            if (!related.length) {
+                try {
+                    const res = await movieList(movieTypeToList(m.type), 1);
+                    related = (res.items || []).filter(function (x) { return x.slug !== m.slug; }).slice(0, 10);
+                } catch (e) { related = []; }
+            }
+            if (!related.length) { box.innerHTML = ''; return; }
+            box.innerHTML = movieRowHTML('Phim liên quan', related, movieTypeToList(m.type), 'Phim liên quan', 'related');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        // ---------- Thẻ xem trước khi di chuột vào 1 phim (kiểu film4k) ----------
+        let moviePreviewTimer = null;
+        let moviePreviewSlug = null;
+        function showMoviePreview(slug, anchorEl) {
+            const m = movieCardCache[slug];
+            const el = document.getElementById('movie-preview');
+            if (!m || !el || !anchorEl) return;
+            const img = movieImg(m.thumb_url || m.poster_url);
+            const cats = (m.category || []).map(function (c) { return c.name; }).join(', ');
+            const meta = [m.year, m.time || '', cats].filter(Boolean).join(' • ');
+            const rating = (m.tmdb && m.tmdb.vote_average) ? ('★ ' + m.tmdb.vote_average) : '';
+            const desc = stripHtml(m.content || '');
+            el.innerHTML = (img ? '<img src="' + esc(img) + '" alt="" onerror="this.style.display=\'none\'">' : '')
+                + '<div class="movie-preview-body"><h4>' + esc(m.name || '') + '</h4>'
+                + ((meta || rating) ? '<p style="margin-top:4px">' + esc(meta) + (rating ? (meta ? ' • ' : '') + '<span style="color:#f5c518">' + esc(rating) + '</span>' : '') + '</p>' : '')
+                + (desc ? '<p>' + esc(desc.slice(0, 160)) + (desc.length > 160 ? '…' : '') + '</p>' : '')
+                + '<div class="movie-preview-btns">'
+                + '<button class="primary" onclick="openMovieDetail(\'' + esc(slug) + '\', true)">▶ Xem ngay</button>'
+                + '<button id="movie-preview-favbtn" onclick="toggleMovieFav(\'' + esc(slug) + '\')">' + (isMovieFav(slug) ? '✓ Đã lưu' : '＋ Thêm vào danh sách') + '</button>'
+                + '<button onclick="openMovieDetail(\'' + esc(slug) + '\')">Chi tiết</button>'
+                + '</div></div>';
+            const r = anchorEl.getBoundingClientRect();
+            el.style.display = 'block';
+            let left = r.right + 12;
+            if (left + 320 > window.innerWidth - 12) left = Math.max(12, r.left - 332);
+            let top = r.top;
+            if (top + 330 > window.innerHeight) top = Math.max(8, window.innerHeight - 340);
+            el.style.left = left + 'px';
+            el.style.top = top + 'px';
+            moviePreviewSlug = slug;
+        }
+        function hideMoviePreview() {
+            const el = document.getElementById('movie-preview');
+            if (el) el.style.display = 'none';
+            moviePreviewSlug = null;
+            if (moviePreviewTimer) { clearTimeout(moviePreviewTimer); moviePreviewTimer = null; }
+        }
+        document.addEventListener('mouseover', function (e) {
+            if (!e.target || !e.target.closest) return;
+            if (e.target.closest('#movie-preview')) { if (moviePreviewTimer) clearTimeout(moviePreviewTimer); return; }
+            const card = e.target.closest('.movie-card');
+            if (!card || !card.getAttribute('data-slug')) return;
+            const slug = card.getAttribute('data-slug');
+            if (moviePreviewSlug === slug) { if (moviePreviewTimer) clearTimeout(moviePreviewTimer); return; }
+            if (moviePreviewTimer) clearTimeout(moviePreviewTimer);
+            moviePreviewTimer = setTimeout(function () { showMoviePreview(slug, card); }, 350);
+        });
+        document.addEventListener('mouseout', function (e) {
+            if (!e.target || !e.target.closest) return;
+            if (!e.target.closest('.movie-card') && !e.target.closest('#movie-preview')) return;
+            const to = e.relatedTarget;
+            if (to && to.closest && (to.closest('.movie-card') || to.closest('#movie-preview'))) return;
+            if (moviePreviewTimer) clearTimeout(moviePreviewTimer);
+            moviePreviewTimer = setTimeout(hideMoviePreview, 150);
+        });
+
+        // ---------- Tab Thể thao: lọc kênh thể thao từ danh sách Truyền hình sẵn có ----------
+        function isSportsChannel(c) {
+            const s = ((c.name || '') + ' ' + (c.group || '')).toLowerCase();
+            return s.indexOf('thể thao') >= 0 || s.indexOf('the thao') >= 0 || s.indexOf('sport') >= 0;
+        }
+        async function movieNavSports() {
+            hideMoviePreview();
+            setMovieNavActive('the-thao');
+            setMovieTypeActive(null);
+            if (currentMode !== 'tv') { await switchMode('tv'); }
+            if (!allChannels.length) {
+                showToast('Đang tải danh sách kênh cơ bản...', 'success');
+                try { await loadPredefinedUrl('https://tinyurl.com/tvhm102'); } catch (e) { /* bỏ qua */ }
+            }
+            if (!allChannels.length) { showToast('Chưa tải được danh sách kênh.', 'error'); return; }
+            const sports = allChannels.filter(isSportsChannel);
+            if (sports.length) {
+                tvSportsOnly = true;
+                searchInput.value = '';
+                currentCategory = 'Tất cả';
+                renderChannelsExplicit(sports);
+                channelCountEl.textContent = sports.length + ' Kênh thể thao';
+                showToast('Đang hiện ' + sports.length + ' kênh thể thao.', 'success');
+            } else {
+                tvSportsOnly = false;
+                searchInput.value = '';
+                currentCategory = 'Tất cả';
+                filterChannels();
+                showToast('Chưa có kênh thể thao riêng, đang hiện tất cả kênh trực tiếp.', 'success');
+            }
+        }
+
+        function movieRowHTML(title, items, type, label, rowKey) {
             if (!items || !items.length) return '';
-            return '<div class="mb-5">'
-                + '<div class="flex items-center justify-between mb-2 px-1">'
-                + '<h3 class="text-sm font-bold text-white">' + esc(title) + '</h3>'
+            const key = rowKey || type;
+            return '<div class="mb-2">'
+                + '<div class="movie-row-head"><h3>' + esc(title) + '</h3>'
+                + '<div class="movie-row-tools">'
                 + '<button onclick="showMovieGrid(\'list\', \'' + type + '\', \'' + esc(label) + '\')" class="text-[11px] font-bold text-white/60 hover:text-white">Xem tất cả ›</button>'
-                + '</div>'
-                + '<div class="movie-row custom-scrollbar">' + items.slice(0, 12).map(movieCardHTML).join('') + '</div></div>';
+                + '<button class="movie-row-arrow" onclick="movieRowScroll(\'' + key + '\', -1)" title="Cuộn trái">‹</button>'
+                + '<button class="movie-row-arrow" onclick="movieRowScroll(\'' + key + '\', 1)" title="Cuộn phải">›</button>'
+                + '</div></div>'
+                + '<div class="movie-row custom-scrollbar" id="movie-row-' + key + '">' + items.slice(0, 12).map(function (m) { return movieCardHTML(m); }).join('') + '</div></div>';
+        }
+
+        function movieTop10RowHTML(title, items, type, label, rowKey) {
+            if (!items || !items.length) return '';
+            const key = rowKey || ('top10-' + type);
+            return '<div class="mb-2">'
+                + '<div class="movie-row-head"><h3>' + esc(title) + '</h3>'
+                + '<div class="movie-row-tools">'
+                + '<button onclick="showMovieGrid(\'list\', \'' + type + '\', \'' + esc(label) + '\')" class="text-[11px] font-bold text-white/60 hover:text-white">Xem tất cả ›</button>'
+                + '<button class="movie-row-arrow" onclick="movieRowScroll(\'' + key + '\', -1)" title="Cuộn trái">‹</button>'
+                + '<button class="movie-row-arrow" onclick="movieRowScroll(\'' + key + '\', 1)" title="Cuộn phải">›</button>'
+                + '</div></div>'
+                + '<div class="movie-row custom-scrollbar" id="movie-row-' + key + '">' + items.slice(0, 10).map(function (m, i) { return movieCardHTML(m, i + 1); }).join('') + '</div></div>';
+        }
+
+        function movieRowScroll(key, dir) {
+            const el = document.getElementById('movie-row-' + key);
+            if (el) el.scrollBy({ left: dir * 640, behavior: 'smooth' });
         }
 
         function drawMovieHero() {
@@ -3466,18 +3884,32 @@
             const m = movieHeroItems[movieHeroIndex];
             const bg = movieImg(m.thumb_url || m.poster_url);
             const meta = [m.year, m.quality, m.episode_current, m.lang].filter(Boolean).join(' • ');
+            const rating = (m.tmdb && m.tmdb.vote_average) ? ('★ ' + m.tmdb.vote_average) : '';
+            const desc = stripHtml(m.content || '');
+            const dots = movieHeroItems.map(function (_, i) {
+                return '<span class="' + (i === movieHeroIndex ? 'active' : '') + '" onclick="movieHeroGo(' + i + ')"></span>';
+            }).join('');
             heroEl.innerHTML = '<div class="movie-hero">'
                 + (bg ? '<img class="movie-hero-bg" src="' + esc(bg) + '" alt="" onerror="this.style.display=\'none\'">' : '')
                 + '<div class="movie-hero-shade"></div>'
+                + '<button class="movie-hero-arrow" style="left:16px" onclick="movieHeroPrev()" title="Phim trước">‹</button>'
+                + '<button class="movie-hero-arrow" style="right:16px" onclick="movieHeroNext()" title="Phim sau">›</button>'
                 + '<div class="movie-hero-body">'
-                + '<h2 class="text-xl sm:text-2xl font-bold text-white leading-tight">' + esc(m.name || '') + '</h2>'
-                + (m.origin_name ? '<p class="text-xs text-white/60 truncate mt-1">' + esc(m.origin_name) + '</p>' : '')
-                + (meta ? '<p class="text-xs text-white/80 mt-2">' + esc(meta) + '</p>' : '')
-                + '<div class="flex gap-2 mt-3">'
-                + '<button onclick="openMovieDetail(\'' + esc(m.slug) + '\', true)" class="px-4 py-2 rounded-xl text-xs font-bold text-white movie-btn-red">▶ Xem ngay</button>'
-                + '<button onclick="openMovieDetail(\'' + esc(m.slug) + '\')" class="px-4 py-2 rounded-xl text-xs font-bold bg-black/50 border border-white/20 text-white">Chi tiết</button>'
-                + '</div></div></div>';
+                + '<h2 class="font-bold text-white leading-tight">' + esc(m.name || '') + '</h2>'
+                + (m.origin_name ? '<p class="text-sm text-white/60 truncate mt-1">' + esc(m.origin_name) + '</p>' : '')
+                + ((meta || rating) ? '<p class="text-sm text-white/80 mt-2">' + esc(meta) + (rating ? (meta ? ' • ' : '') + '<span style="color:#f5c518">' + esc(rating) + '</span>' : '') + '</p>' : '')
+                + (desc ? '<p class="text-sm text-white/60 leading-relaxed mt-2 line-clamp-2" style="max-width:640px">' + esc(desc) + '</p>' : '')
+                + '<div class="flex gap-2 mt-4">'
+                + '<button onclick="openMovieDetail(\'' + esc(m.slug) + '\', true)" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white movie-btn-red">▶ Xem ngay</button>'
+                + '<button onclick="openMovieDetail(\'' + esc(m.slug) + '\')" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-black/50 border border-white/20 text-white">Chi tiết</button>'
+                + '</div></div>'
+                + '<div class="movie-hero-dots">' + dots + '</div>'
+                + '</div>';
         }
+
+        function movieHeroGo(i) { movieHeroIndex = i; drawMovieHero(); }
+        function movieHeroPrev() { if (movieHeroItems.length) { movieHeroIndex = (movieHeroIndex - 1 + movieHeroItems.length) % movieHeroItems.length; drawMovieHero(); } }
+        function movieHeroNext() { if (movieHeroItems.length) { movieHeroIndex = (movieHeroIndex + 1) % movieHeroItems.length; drawMovieHero(); } }
 
         function renderMovieHero(items) {
             movieHeroItems = (items || []).slice(0, 5);
@@ -3510,10 +3942,13 @@
                 movieHomeCache = { moi: moi, le: le, bo: bo };
                 movieHomeLoaded = true;
                 renderMovieHero(moi.items);
-                let html = '';
-                html += movieRowHTML('Phim mới cập nhật', moi.items, 'phim-moi-cap-nhat', 'Mới cập nhật');
-                html += movieRowHTML('Phim lẻ mới', le.items, 'phim-le', 'Phim lẻ');
-                html += movieRowHTML('Phim bộ mới', bo.items, 'phim-bo', 'Phim bộ');
+                renderMovieGenreChips();
+                let html = renderContinueWatchingRow();
+                html += movieTop10RowHTML('Top 10 phim lẻ', le.items, 'phim-le', 'Phim lẻ', 'top10-le');
+                html += movieTop10RowHTML('Top 10 phim bộ', bo.items, 'phim-bo', 'Phim bộ', 'top10-bo');
+                html += movieRowHTML('Phim mới cập nhật', moi.items, 'phim-moi-cap-nhat', 'Mới cập nhật', 'moi');
+                html += movieRowHTML('Phim lẻ mới cập nhật', le.items, 'phim-le', 'Phim lẻ', 'le');
+                html += movieRowHTML('Phim bộ mới cập nhật', bo.items, 'phim-bo', 'Phim bộ', 'bo');
                 if (rowsEl) rowsEl.innerHTML = html || '<p class="text-xs text-muted p-4">Chưa có phim để hiện.</p>';
                 if (window.lucide) lucide.createIcons();
             } catch (e) {
@@ -3524,6 +3959,8 @@
         }
 
         async function showMovieGrid(kind, key, title) {
+            hideMoviePreview();
+            hideMovieWatch();
             movieGridState = { kind: kind, key: key, title: title, page: 1, totalPages: 1, items: [], loading: false };
             document.getElementById('movie-home').classList.add('hidden');
             document.getElementById('movie-detail').classList.add('hidden');
@@ -3544,7 +3981,7 @@
             const page = reset ? 1 : st.page + 1;
             let res = null, err = null;
             try {
-                res = st.kind === 'search' ? await movieSearch(st.key, page) : await movieList(st.key, page);
+                res = st.kind === 'search' ? await movieSearch(st.key, page) : st.kind === 'the-loai' ? await movieTheLoai(st.key, page) : await movieList(st.key, page);
             } catch (e) { err = e; }
             st.loading = false;
             if (err) {
@@ -3575,10 +4012,35 @@
 
         function loadMoreMovies() { loadMovieGridPage(false); }
 
+        function setMovieNavActive(nav) {
+            document.querySelectorAll('.movie-nav-btn').forEach(function (b) {
+                b.classList.toggle('active', b.getAttribute('data-mnav') === nav);
+            });
+        }
+
         function setMovieTypeActive(slug) {
-            document.querySelectorAll('#movie-type-btns .movie-type-btn').forEach(function (b) {
+            document.querySelectorAll('.movie-nav-btn[data-mtype]').forEach(function (b) {
                 b.classList.toggle('active', slug !== null && b.getAttribute('data-mtype') === slug);
             });
+            const homeBtn = document.querySelector('.movie-nav-btn[data-mnav="home"]');
+            if (homeBtn) homeBtn.classList.toggle('active', slug === null);
+        }
+
+        function movieNavHome() {
+            if (currentMode !== 'movie') switchMode('movie');
+            movieGenreActive = 'all';
+            renderMovieGenreChips();
+            setMovieTypeActive(null);
+            hideMovieWatch();
+            backToMovieHome();
+        }
+
+        function movieNavType(slug, label) {
+            if (currentMode !== 'movie') switchMode('movie');
+            movieGenreActive = slug;
+            renderMovieGenreChips();
+            hideMovieWatch();
+            setMovieType(slug, label);
         }
 
         function setMovieType(slug, label) {
@@ -3587,6 +4049,7 @@
         }
 
         function searchMovies() {
+            if (currentMode !== 'movie') switchMode('movie');
             const inp = document.getElementById('movie-search-input');
             const kw = (inp.value || '').trim();
             if (!kw) { backToMovieHome(); return; }
@@ -3595,6 +4058,12 @@
         }
 
         function backToMovieHome() {
+            movieGenreActive = 'all';
+            renderMovieGenreChips();
+            hideMovieWatch();
+            setMovieNavActive('home');
+            document.getElementById('movie-detail').classList.add('hidden');
+            document.getElementById('movie-watch').classList.add('hidden');
             document.getElementById('movie-grid-wrap').classList.add('hidden');
             document.getElementById('movie-detail').classList.add('hidden');
             document.getElementById('movie-home').classList.remove('hidden');
@@ -3604,6 +4073,9 @@
         }
 
         async function openMovieDetail(slug, autoplay) {
+            if (currentMode !== 'movie') switchMode('movie');
+            hideMoviePreview();
+            hideMovieWatch();
             const detailEl = document.getElementById('movie-detail');
             document.getElementById('movie-home').classList.add('hidden');
             document.getElementById('movie-grid-wrap').classList.add('hidden');
@@ -3646,6 +4118,12 @@
             }
         }
 
+        function movieNames(v) {
+            if (!v) return '';
+            if (Array.isArray(v)) return v.map(function (x) { return typeof x === 'string' ? x : (x && x.name) || ''; }).filter(Boolean).join(', ');
+            return String(v);
+        }
+
         function renderMovieDetail() {
             const d = movieDetail;
             if (!d) return;
@@ -3654,6 +4132,8 @@
             const thumb = movieImg(m.thumb_url);
             const cats = (m.category || []).map(function (c) { return c.name; }).join(', ');
             const countries = (m.country || []).map(function (c) { return c.name; }).join(', ');
+            const directors = movieNames(m.director);
+            const actors = movieNames(m.actor);
             const meta = [m.year, m.episode_current, m.quality, m.lang].filter(Boolean).join(' • ');
             const content = stripHtml(m.content || '');
             let groupsHtml = '';
@@ -3665,27 +4145,35 @@
             });
             if (!groupsHtml) groupsHtml = '<p class="text-xs text-muted mt-4">Phim này chưa có tập để xem.</p>';
             document.getElementById('movie-detail').innerHTML =
-                '<div class="relative rounded-2xl overflow-hidden mb-4" style="min-height:220px;background:#111">'
+                '<div class="relative rounded-2xl overflow-hidden mb-4" style="min-height:320px;background:#111">'
                 + (thumb ? '<img src="' + esc(thumb) + '" class="absolute inset-0 w-full h-full object-cover opacity-40" alt="" onerror="this.style.display=\'none\'">' : '')
                 + '<div class="absolute inset-0" style="background:linear-gradient(0deg, rgba(0,0,0,.92), rgba(0,0,0,.35))"></div>'
-                + '<div class="relative flex gap-4 p-4">'
-                + '<div class="movie-poster shrink-0" style="width:130px">'
+                + '<div class="relative flex gap-5 p-5">'
+                + '<div class="movie-poster shrink-0" style="width:200px;max-width:38vw">'
                 + (poster ? '<img src="' + esc(poster) + '" alt="" onerror="this.style.display=\'none\';var f=this.parentElement.querySelector(\'.movie-poster-fallback\');if(f)f.style.display=\'flex\';">' : '')
                 + '<span class="movie-poster-fallback">' + esc(m.name || '') + '</span>'
                 + '</div>'
                 + '<div class="min-w-0 flex-1">'
-                + '<h2 class="text-lg font-bold text-white leading-tight">' + esc(m.name || '') + '</h2>'
-                + (m.origin_name ? '<p class="text-xs text-muted truncate mt-1">' + esc(m.origin_name) + '</p>' : '')
-                + (meta ? '<p class="text-xs text-white/70 mt-2">' + esc(meta) + '</p>' : '')
+                + '<h2 class="text-2xl font-bold text-white leading-tight">' + esc(m.name || '') + '</h2>'
+                + (m.origin_name ? '<p class="text-sm text-muted truncate mt-1">' + esc(m.origin_name) + '</p>' : '')
+                + (meta ? '<p class="text-sm text-white/70 mt-2">' + esc(meta) + '</p>' : '')
                 + (cats ? '<p class="text-xs text-muted mt-1">Thể loại: ' + esc(cats) + '</p>' : '')
                 + (countries ? '<p class="text-xs text-muted mt-1">Quốc gia: ' + esc(countries) + '</p>' : '')
-                + '<div class="flex gap-2 mt-3 flex-wrap">'
-                + '<button onclick="playMovieEpisode(0)" class="px-4 py-2 rounded-xl text-xs font-bold text-white movie-btn-red">▶ Xem ngay</button>'
-                + '<button onclick="backToMovieHome()" class="px-4 py-2 rounded-xl text-xs font-bold bg-white/10 border border-white/10 text-white">‹ Quay lại</button>'
+                + (directors ? '<p class="text-xs text-muted mt-1">Đạo diễn: ' + esc(directors) + '</p>' : '')
+                + (actors ? '<p class="text-xs text-muted mt-1">Diễn viên: ' + esc(actors) + '</p>' : '')
+                + '<div class="flex gap-2 mt-4 flex-wrap">'
+                + '<button onclick="playMovieEpisode(0)" class="px-5 py-2.5 rounded-xl text-sm font-bold text-white movie-btn-red">▶ Xem ngay</button>'
+                + '<button id="movie-fav-btn" onclick="toggleMovieFav(\'' + esc(m.slug) + '\')" class="movie-detail-btn">♥ Yêu thích</button>'
+                + '<button id="movie-follow-btn" onclick="toggleMovieFav(\'' + esc(m.slug) + '\')" class="movie-detail-btn">+ Theo dõi</button>'
+                + '<button onclick="shareMovieDetail()" class="movie-detail-btn">Chia sẻ</button>'
+                + '<button onclick="backToMovieHome()" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-white/10 border border-white/10 text-white">‹ Quay lại</button>'
                 + '</div></div></div></div>'
-                + (content ? '<h3 class="text-sm font-bold text-white mb-1">Tóm tắt</h3><p class="text-xs text-white/70 leading-relaxed line-clamp-3" onclick="this.classList.toggle(\'line-clamp-3\')">' + esc(content) + '</p>' : '')
-                + '<h3 class="text-sm font-bold text-white mt-4 mb-1">Danh sách tập</h3>'
-                + groupsHtml;
+                + (content ? '<h3 class="text-base font-bold text-white mb-1">Tóm tắt</h3><p class="text-sm text-white/70 leading-relaxed line-clamp-3" onclick="this.classList.toggle(\'line-clamp-3\')">' + esc(content) + '</p>' : '')
+                + '<h3 class="text-base font-bold text-white mt-5 mb-1">Danh sách tập</h3>'
+                + groupsHtml
+                + '<div id="movie-related" class="mt-2"></div>';
+            updateDetailFavButtons();
+            loadMovieRelated(m);
             if (window.lucide) lucide.createIcons();
         }
 
@@ -3711,12 +4199,12 @@
             if (!movieDetail || !movieDetail.episodes.length) { showToast('Phim này chưa có tập để xem.', 'error'); return; }
             if (idx < 0 || idx >= movieDetail.episodes.length) return;
             movieCurrentEpIndex = idx;
+            recordMovieHistory();
             const ep = movieDetail.episodes[idx];
             const m = movieDetail.movie;
             currentPlayingIsMovie = true;
+            showMovieWatch();
             updateMovieNowBar();
-            const detailEl = document.getElementById('movie-detail');
-            if (detailEl && !detailEl.classList.contains('hidden')) renderMovieDetail();
             startMovieAdSkip();
             playChannel({ name: (m.name || 'Phim') + ' - ' + ep.name, url: ep.url, logo: movieImg(m.poster_url), group: 'Xem phim', props: {} });
         }
@@ -3752,46 +4240,202 @@
             }
         });
 
+        // ---------- Chuyen che do: trang phim (mac dinh) / Truyen hinh ----------
+        // Nen moi: trang phim la goc, Truyen hinh chi la 1 tab ben trong.
         async function switchMode(mode) {
             if (mode === currentMode) return;
-            const tvBtn = document.getElementById('mode-tv-btn');
-            const movieBtn = document.getElementById('mode-movie-btn');
+            hideMoviePreview();
+            const movieView = document.getElementById('movie-view');
+            const tvView = document.getElementById('tv-view');
             if (mode === 'movie') {
                 currentMode = 'movie';
-                document.body.classList.add('movie-mode');
-                tvBtn.classList.remove('mode-tab-active');
-                movieBtn.classList.add('mode-tab-active');
-                // Dừng kênh truyền hình đang phát (nếu có)
                 if (currentPlayingUrl && !currentPlayingIsMovie) { await stopChannel(); }
                 if (isEPGPanelOpen) toggleEPG();
                 const epgBtn = document.getElementById('epg-toggle-btn');
                 if (epgBtn) epgBtn.classList.add('hidden');
-                const bar = document.getElementById('movie-now-bar');
-                bar.classList.remove('hidden');
-                bar.classList.add('flex');
-                updateMovieNowBar();
+                if (tvView) tvView.style.display = 'none';
+                if (movieView) movieView.style.display = '';
+                setMovieNavActive('home');
                 renderMovieHome();
             } else {
                 currentMode = 'tv';
-                document.body.classList.remove('movie-mode');
-                movieBtn.classList.remove('mode-tab-active');
-                tvBtn.classList.add('mode-tab-active');
+                hideMovieWatch();
                 stopMovieAdSkip();
                 if (movieHeroTimer) { clearInterval(movieHeroTimer); movieHeroTimer = null; }
-                const bar = document.getElementById('movie-now-bar');
-                bar.classList.add('hidden');
-                bar.classList.remove('flex');
-                // Dừng phim đang phát (nếu có)
                 if (currentPlayingIsMovie && currentPlayingUrl) { await stopChannel(); }
                 currentPlayingIsMovie = false;
                 updateMovieNowBar();
+                if (movieView) movieView.style.display = 'none';
+                if (tvView) tvView.style.display = '';
+                setMovieNavActive('tv');
+                if (window.lucide) lucide.createIcons();
             }
         }
 
+        // ---------- Trang xem phim: chuyen trinh phat san co vao khe xem phim ----------
+        let moviePlayerHome = null; // {parent, next} — cho trinh phat ve dung cho cu khi roi trang xem
+
+        function movePlayerToWatch() {
+            const player = document.getElementById('main-player');
+            const slot = document.getElementById('movie-player-slot');
+            if (!player || !slot || player.parentElement === slot) return;
+            if (!moviePlayerHome) moviePlayerHome = { parent: player.parentElement, next: player.nextSibling };
+            slot.appendChild(player);
+            player.classList.add('movie-watch-player');
+        }
+
+        function movePlayerBack() {
+            const player = document.getElementById('main-player');
+            if (!player || !moviePlayerHome || player.parentElement !== document.getElementById('movie-player-slot')) return;
+            moviePlayerHome.parent.insertBefore(player, moviePlayerHome.next);
+            player.classList.remove('movie-watch-player');
+            moviePlayerHome = null;
+        }
+
+        function showMovieWatch() {
+            document.getElementById('movie-home').classList.add('hidden');
+            document.getElementById('movie-grid-wrap').classList.add('hidden');
+            document.getElementById('movie-detail').classList.add('hidden');
+            document.getElementById('movie-watch').classList.remove('hidden');
+            movePlayerToWatch();
+            renderMovieWatch();
+            const mv = document.getElementById('movie-view');
+            if (mv) mv.scrollTop = 0;
+        }
+
+        function hideMovieWatch() {
+            const w = document.getElementById('movie-watch');
+            if (w && !w.classList.contains('hidden')) w.classList.add('hidden');
+            movePlayerBack();
+            try { videoPlayer.pause(); } catch (e) { /* bo qua */ }
+        }
+
+        function renderMovieWatch() {
+            if (!movieDetail) return;
+            const m = movieDetail.movie;
+            const ep = movieDetail.episodes[movieCurrentEpIndex] || {};
+            const titleEl = document.getElementById('movie-watch-title');
+            if (titleEl) titleEl.textContent = (m.name || 'Phim') + (ep.name ? ' — ' + ep.name : '');
+            const nameEl = document.getElementById('movie-watch-name');
+            if (nameEl) nameEl.textContent = (m.name || 'Phim') + (ep.name ? ' — ' + ep.name : '');
+            const metaEl = document.getElementById('movie-watch-meta');
+            if (metaEl) metaEl.textContent = [m.year, m.episode_current, m.quality, m.lang].filter(Boolean).join(' • ');
+            const nextBtn = document.getElementById('movie-watch-next');
+            if (nextBtn) nextBtn.classList.toggle('hidden', !(movieCurrentEpIndex + 1 < movieDetail.episodes.length));
+            const serverEl = document.getElementById('movie-watch-server');
+            if (serverEl) serverEl.textContent = (movieDetail.groups && movieDetail.groups.length ? 'Máy chủ: ' + movieDetail.groups.map(function (g) { return g.server; }).join(' • ') : '') + (movieDetail.episodes.length ? ' • ' + movieDetail.episodes.length + ' tập' : '');
+            const epsEl = document.getElementById('movie-watch-eps');
+            if (epsEl) {
+                epsEl.innerHTML = movieDetail.episodes.map(function (e, i) {
+                    const playing = i === movieCurrentEpIndex;
+                    return '<button class="movie-watch-ep' + (playing ? ' playing' : '') + '" onclick="playMovieEpisode(' + i + ')">'
+                        + '<span>' + esc(e.name) + '</span>'
+                        + (playing ? '<span class="on-air">ĐANG PHÁT</span>' : '')
+                        + '</button>';
+                }).join('');
+            }
+        }
+
+        function backToMovieDetail() {
+            hideMovieWatch();
+            document.getElementById('movie-home').classList.add('hidden');
+            document.getElementById('movie-grid-wrap').classList.add('hidden');
+            const d = document.getElementById('movie-detail');
+            d.classList.remove('hidden');
+            renderMovieDetail();
+            const mv = document.getElementById('movie-view');
+            if (mv) mv.scrollTop = 0;
+        }
+
         // ============================================================
+        // BẢNG TRÒ CHƠI MINI        // ============================================================
         // BẢNG TRÒ CHƠI MINI — điểm ảo, giải trí, không đổi thưởng
         // Không tiền thật, không làm to tiếng phim, không dừng phim.
         // ============================================================
+
+        // ---------- Hang nut the loai (moi, kieu film4k) ----------
+        // Cac slug the-loai da kiem chung bang curl: PhimAPI tra status:true.
+        const MOVIE_GENRES = [
+            { slug: 'all', label: 'Tất cả' },
+            { slug: 'phim-le', label: 'Phim lẻ', type: 'phim-le' },
+            { slug: 'phim-bo', label: 'Phim bộ', type: 'phim-bo' },
+            { slug: 'phim-chieu-rap', label: 'Phim Chiếu Rạp', type: 'phim-chieu-rap' },
+            { slug: 'tv-shows', label: 'Chương Trình Truyền Hình', type: 'tv-shows' },
+            { slug: 'hanh-dong', label: 'Hành Động' },
+            { slug: 'vo-thuat', label: 'Võ Thuật' },
+            { slug: 'co-trang', label: 'Cổ Trang' },
+            { slug: 'tinh-cam', label: 'Tình Cảm' },
+            { slug: 'hai-huoc', label: 'Hài Hước' },
+            { slug: 'kinh-di', label: 'Kinh Dị' },
+            { slug: 'vien-tuong', label: 'Viễn Tưởng' },
+            { slug: 'phieu-luu', label: 'Phiêu Lưu' },
+            { slug: 'hinh-su', label: 'Hình Sự' },
+            { slug: 'tam-ly', label: 'Tâm Lý' },
+            { slug: 'chien-tranh', label: 'Chiến Tranh' },
+            { slug: 'chinh-kich', label: 'Chính Kịch' },
+            { slug: 'than-thoai', label: 'Thần Thoại' },
+            { slug: 'hoc-duong', label: 'Học Đường' },
+            { slug: 'bi-an', label: 'Bí Ẩn' },
+            { slug: 'gay-can', label: 'Gây Cấn' },
+            { slug: 'gia-dinh', label: 'Gia Đình' },
+            { slug: 'hoat-hinh', label: 'Hoạt Hình', type: 'hoat-hinh' }
+        ];
+        let movieGenreActive = 'all';
+        function movieTheLoai(slug, page) {
+            return movieFetch(PHIMAPI_BASE + '/v1/api/the-loai/' + slug + '?page=' + page + '&limit=24').then(movieParseList);
+        }
+        function renderMovieGenreChips() {
+            const box = document.getElementById('movie-genre-chips');
+            if (!box) return;
+            box.innerHTML = MOVIE_GENRES.map(function (g) {
+                return '<button class="f4k-genre-chip' + (g.slug === movieGenreActive ? ' active' : '') + '" onclick="movieGenre(\'' + g.slug + '\', \'' + esc(g.label) + '\')">' + esc(g.label) + '</button>';
+            }).join('');
+        }
+        function movieGenre(slug, label) {
+            hideMoviePreview();
+            hideMovieWatch();
+            movieGenreActive = slug;
+            renderMovieGenreChips();
+            if (slug === 'all') { movieNavHome(); return; }
+            const t = MOVIE_GENRES.find(function (g) { return g.slug === slug; });
+            if (t && t.type) { movieNavType(t.type, label); return; }
+            setMovieTypeActive(null);
+            setMovieNavActive('home');
+            showMovieGrid('the-loai', slug, label);
+        }
+
+        // ---------- "Tiep tuc xem": lich su phim da xem (luu o bo nho trinh duyet) ----------
+        const MOVIE_HISTORY_KEY = 'hm_movie_history';
+        function getMovieHistory() {
+            try {
+                const a = JSON.parse(localStorage.getItem(MOVIE_HISTORY_KEY) || '[]');
+                return Array.isArray(a) ? a : [];
+            } catch (e) { return []; }
+        }
+        function recordMovieHistory() {
+            try {
+                if (!movieDetail || !movieDetail.movie || movieCurrentEpIndex < 0) return;
+                const m = movieDetail.movie;
+                const ep = movieDetail.episodes[movieCurrentEpIndex];
+                const item = {
+                    slug: m.slug, name: m.name, origin_name: m.origin_name || '',
+                    poster_url: m.poster_url || '', thumb_url: m.thumb_url || '',
+                    year: m.year || '', quality: m.quality || '', lang: m.lang || '',
+                    episode_current: ep ? ep.name : (m.episode_current || ''),
+                    time: m.time || '', tmdb: m.tmdb || null
+                };
+                const list = getMovieHistory().filter(function (x) { return x.slug !== m.slug; });
+                list.unshift(item);
+                localStorage.setItem(MOVIE_HISTORY_KEY, JSON.stringify(list.slice(0, 12)));
+            } catch (e) { /* bo qua */ }
+        }
+        function renderContinueWatchingRow() {
+            const h = getMovieHistory();
+            if (!h.length) return '';
+            return '<div class="mb-2"><div class="movie-row-head"><h3>Tiếp tục xem</h3></div>'
+                + '<div class="movie-row custom-scrollbar">' + h.map(function (m) { return movieCardHTML(m); }).join('') + '</div></div>';
+        }
+
         const GAME_POINTS_KEY = 'hm_game_points';
         let gamePoints = 1000;
         try {
@@ -3806,9 +4450,13 @@
         function updateGamePointsUI() {
             const el = document.getElementById('game-points');
             if (el) el.textContent = String(gamePoints);
-            // Dưới 100 điểm thì không đặt được cửa nào nữa -> hiện nút Nạp lại cho rõ
-            const reloadBtn = document.getElementById('game-reload-btn');
-            if (reloadBtn) reloadBtn.style.display = gamePoints < 100 ? '' : 'none';
+            // Dưới 100 điểm thì không đặt được cửa nào nữa -> hiện các nút Nạp lại cho thật rõ
+            // (nút nhỏ ở chân bảng + nút vàng lớn toàn chiều rộng ngay dưới nút Lắc ở cả 2 tab)
+            const showReload = gamePoints < 100;
+            ['game-reload-btn', 'bc-reload-btn', 'tx-reload-btn'].forEach(function (id) {
+                const b = document.getElementById(id);
+                if (b) b.style.display = showReload ? '' : 'none';
+            });
         }
 
         function reloadGamePoints() {
@@ -3867,7 +4515,7 @@
                 bcBets.delete(i);
                 gamePoints += 100; // Hủy cửa: trả lại 100
             } else {
-                if (gamePoints < 100) { showToast('Không đủ điểm cược.', 'error'); return; }
+                if (gamePoints < 100) { showToast('Hết điểm rồi — bấm nút Nạp lại 1000 điểm ở dưới để chơi tiếp.', 'error'); return; }
                 bcBets.add(i);
                 gamePoints -= 100; // Đặt cửa: trừ điểm ngay
             }
@@ -3932,7 +4580,7 @@
                         const cell = document.getElementById('bc-cell-' + i);
                         if (cell) cell.classList.remove('selected');
                     }
-                    if (gamePoints < 100) showToast('Hết điểm rồi — bấm Nạp lại 1000 để chơi tiếp.', 'error');
+                    if (gamePoints < 100) showToast('Hết điểm rồi — bấm nút Nạp lại 1000 điểm ở dưới để chơi tiếp.', 'error');
                     bcRolling = false;
                     if (rollBtn) rollBtn.disabled = false;
                 }
@@ -3973,7 +4621,7 @@
         function rollTaixiu() {
             if (txRolling) return;
             if (!txChoice) { showToast('Chọn Tài hoặc Xỉu trước đã.', 'error'); return; }
-            if (gamePoints < txBet) { showToast('Không đủ điểm cược.', 'error'); return; }
+            if (gamePoints < txBet) { showToast('Không đủ điểm cược — bấm nút Nạp lại 1000 điểm ở dưới để chơi tiếp.', 'error'); return; }
             gamePoints -= txBet;
             saveGamePoints();
             updateGamePointsUI();
@@ -4009,7 +4657,7 @@
                     }
                     saveGamePoints();
                     updateGamePointsUI();
-                    if (gamePoints < 100) showToast('Hết điểm rồi — bấm Nạp lại 1000 để chơi tiếp.', 'error');
+                    if (gamePoints < 100) showToast('Hết điểm rồi — bấm nút Nạp lại 1000 điểm ở dưới để chơi tiếp.', 'error');
                     txRolling = false;
                     if (rollBtn) rollBtn.disabled = false;
                 }
@@ -4124,15 +4772,15 @@
             if (musicGain) musicGain.gain.value = (musicVolume / 100) * 0.5;
         }
 
-        // === Keyboard Shortcuts ===
-        document.addEventListener('keydown', (e) => {
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
-            // Native shortcut for PiP is usually not standard, but we'll remove our custom 'P' map to avoid confusion
-        });
 
-        // Chỉ tải EPG mặc định, không tự động tải danh sách kênh
         window.addEventListener('DOMContentLoaded', () => {
             setTimeout(() => fetchEPG(undefined, true), 100);
+            renderMovieHome();
+            updateGamePointsUI();
+            setTimeout(function () {
+                const m = (location.hash || '').match(/#phim\/([\w-]+)/);
+                if (m) openMovieDetail(m[1]);
+            }, 600);
         });
     </script>
 </body>
